@@ -1,0 +1,1902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuizMaster Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #4facfe 75%, #00f2fe 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: -1;
+        }
+        
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Floating particles */
+        .particle {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0;
+        }
+        
+        .particle-1 {
+            width: 15px;
+            height: 15px;
+            background: rgba(255, 255, 255, 0.6);
+            animation: float1 25s infinite;
+        }
+        
+        .particle-2 {
+            width: 10px;
+            height: 10px;
+            background: rgba(102, 126, 234, 0.5);
+            animation: float2 20s infinite;
+        }
+        
+        .particle-3 {
+            width: 20px;
+            height: 20px;
+            background: rgba(240, 147, 251, 0.4);
+            animation: float3 30s infinite;
+        }
+        
+        @keyframes float1 {
+            0%, 100% { transform: translateY(100vh) translateX(0) rotate(0deg) scale(0); opacity: 0; }
+            10% { opacity: 1; transform: translateY(80vh) translateX(20px) rotate(45deg) scale(1); }
+            90% { opacity: 1; }
+            100% { transform: translateY(-20vh) translateX(100px) rotate(360deg) scale(0); opacity: 0; }
+        }
+        
+        @keyframes float2 {
+            0%, 100% { transform: translateY(100vh) translateX(0) rotate(0deg) scale(0); opacity: 0; }
+            10% { opacity: 1; transform: translateY(70vh) translateX(-30px) rotate(90deg) scale(1); }
+            90% { opacity: 1; }
+            100% { transform: translateY(-20vh) translateX(-150px) rotate(360deg) scale(0); opacity: 0; }
+        }
+        
+        @keyframes float3 {
+            0%, 100% { transform: translateY(100vh) translateX(0) rotate(0deg) scale(0); opacity: 0; }
+            10% { opacity: 1; transform: translateY(60vh) translateX(50px) rotate(180deg) scale(1); }
+            90% { opacity: 1; }
+            100% { transform: translateY(-20vh) translateX(200px) rotate(720deg) scale(0); opacity: 0; }
+        }
+        
+        .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+        
+        /* Welcome Screen - Epic Opening */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 85vh;
+            text-align: center;
+            animation: fadeIn 1.5s ease;
+        }
+        
+        .welcome-logo-container {
+            position: relative;
+            margin-bottom: 40px;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+        
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .welcome-logo {
+            font-size: 8em;
+            animation: logoEntrance 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), logoRotate 4s ease-in-out infinite 2s;
+            filter: drop-shadow(0 10px 30px rgba(0,0,0,0.5));
+            display: inline-block;
+        }
+        
+        @keyframes logoEntrance {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        
+        @keyframes logoRotate {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-10deg); }
+            75% { transform: rotate(10deg); }
+        }
+        
+        .glow-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200px;
+            height: 200px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            animation: pulse-ring 2s ease-in-out infinite;
+        }
+        
+        .glow-ring::before,
+        .glow-ring::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+        }
+        
+        .glow-ring::before {
+            width: 250px;
+            height: 250px;
+            animation: pulse-ring 2s ease-in-out infinite 0.3s;
+        }
+        
+        .glow-ring::after {
+            width: 300px;
+            height: 300px;
+            animation: pulse-ring 2s ease-in-out infinite 0.6s;
+        }
+        
+        @keyframes pulse-ring {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.3; }
+        }
+        
+        .welcome-title {
+            font-size: 5em;
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 5px 30px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            animation: slideDown 1s ease 0.3s both, titleGlow 2s ease-in-out infinite 2s;
+            letter-spacing: 2px;
+        }
+        
+        @keyframes titleGlow {
+            0%, 100% { text-shadow: 0 5px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255,255,255,0.3); }
+            50% { text-shadow: 0 5px 30px rgba(0,0,0,0.5), 0 0 40px rgba(255,255,255,0.6); }
+        }
+        
+        .welcome-subtitle {
+            font-size: 1.8em;
+            color: rgba(255,255,255,0.95);
+            margin-bottom: 60px;
+            animation: slideUp 1s ease 0.5s both, subtitleFloat 3s ease-in-out infinite 2s;
+            font-weight: 300;
+        }
+        
+        @keyframes subtitleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        
+        .login-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 30px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3), 0 0 100px rgba(102, 126, 234, 0.2);
+            max-width: 500px;
+            width: 100%;
+            animation: scaleIn 0.8s ease 0.7s both, boxFloat 4s ease-in-out infinite 2s;
+        }
+        
+        @keyframes boxFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .login-title {
+            font-size: 2.5em;
+            color: white;
+            margin-bottom: 40px;
+            font-weight: 700;
+        }
+        
+        .input-group {
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        
+        .input-label {
+            display: block;
+            font-size: 1.1em;
+            color: white;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 18px 25px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 15px;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+        
+        .input-field::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: white;
+            background: rgba(255,255,255,0.2);
+            box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.4em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .login-btn:hover::before {
+            left: 100%;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+        
+        .login-btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+        
+        /* Sparkle effect for welcome screen */
+        .sparkle {
+            position: fixed;
+            width: 4px;
+            height: 4px;
+            background: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 1;
+            animation: sparkleAnim 1.5s ease-out forwards;
+        }
+        
+        @keyframes sparkleAnim {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.5) rotate(180deg);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(0) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Home Screen */
+        .home-screen {
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .top-bar {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 25px 35px;
+            border-radius: 25px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            animation: slideDown 0.6s ease;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        
+        .user-section {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-avatar {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            font-weight: 700;
+            border: 3px solid white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.5);
+            animation: rotate360 20s linear infinite;
+        }
+        
+        @keyframes rotate360 {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .user-info h3 {
+            font-size: 1.3em;
+            margin-bottom: 5px;
+        }
+        
+        .user-info p {
+            font-size: 0.95em;
+            opacity: 0.85;
+        }
+        
+        .stats { display: flex; gap: 20px; }
+        
+        .stat-item {
+            text-align: center;
+            padding: 15px 25px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 15px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .stat-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255,255,255,0.25);
+            box-shadow: 0 10px 30px rgba(255,255,255,0.2);
+        }
+        
+        .stat-value {
+            font-size: 2.2em;
+            font-weight: 800;
+            display: block;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.1) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 50px;
+            border-radius: 30px;
+            margin-bottom: 35px;
+            color: white;
+            text-align: center;
+            animation: slideUp 0.7s ease;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+        
+        .welcome-banner h2 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            font-weight: 800;
+            text-shadow: 0 3px 15px rgba(0,0,0,0.3);
+        }
+        
+        .welcome-banner p {
+            font-size: 1.4em;
+            opacity: 0.95;
+        }
+        
+        .streak-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 25px;
+            margin-bottom: 35px;
+        }
+        
+        .streak-card {
+            background: rgba(255,255,255,0.95);
+            padding: 35px;
+            border-radius: 25px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            animation: fadeIn 0.8s ease;
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+        
+        .streak-card:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .streak-icon {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+        
+        .streak-card:nth-child(1) .streak-icon { animation-delay: 0s; }
+        .streak-card:nth-child(2) .streak-icon { animation-delay: 0.2s; }
+        .streak-card:nth-child(3) .streak-icon { animation-delay: 0.4s; }
+        .streak-card:nth-child(4) .streak-icon { animation-delay: 0.6s; }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .streak-value {
+            font-size: 2.5em;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+        
+        .streak-label {
+            font-size: 1.1em;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .start-quiz-section {
+            background: rgba(255,255,255,0.95);
+            padding: 60px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+            animation: fadeIn 1s ease;
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+        
+        .start-quiz-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 30px 80px;
+            border-radius: 25px;
+            font-size: 2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .start-quiz-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .start-quiz-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .start-quiz-btn:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.6);
+        }
+        
+        .quiz-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 50px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.25);
+            animation: fadeIn 0.6s ease;
+            border: 2px solid rgba(255,255,255,0.5);
+        }
+        
+        .topic-title {
+            font-size: 3em;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 800;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .topic-subtitle {
+            font-size: 1.3em;
+            color: #666;
+            margin-bottom: 50px;
+            text-align: center;
+        }
+        
+        .topics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .topic-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .topic-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 70%);
+            transform: scale(0);
+            transition: transform 0.6s;
+        }
+        
+        .topic-card:hover::before {
+            transform: scale(1);
+        }
+        
+        .topic-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.6);
+        }
+        
+        .topic-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.3));
+        }
+        
+        .topic-name {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .difficulty-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        
+        .difficulty-btn {
+            padding: 35px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.3em;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            animation: fadeIn 0.6s ease;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .difficulty-btn:hover {
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        
+        .easy { background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%); }
+        .hard { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .very-hard { background: linear-gradient(135deg, #30cfd0 0%, #330867 100%); }
+        .super-hard { background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%); }
+        
+        .back-btn {
+            background: rgba(108, 117, 125, 0.9);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .back-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            background: rgba(108, 117, 125, 1);
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            animation: slideDown 0.5s ease;
+        }
+        
+        .question-number {
+            font-size: 1.2em;
+            color: #666;
+            font-weight: 600;
+            padding: 12px 25px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 12px;
+        }
+        
+        .timer {
+            font-size: 1.6em;
+            font-weight: 700;
+            padding: 12px 25px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            color: white;
+            animation: fadeIn 0.5s ease;
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        .timer.warning {
+            animation: pulse 0.8s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4); }
+            50% { transform: scale(1.1); box-shadow: 0 8px 30px rgba(255, 107, 107, 0.8); }
+        }
+        
+        .question {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 40px;
+            font-weight: 600;
+            animation: slideUp 0.6s ease;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 3px solid transparent;
+            padding: 25px 30px;
+            border-radius: 18px;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: all 0.3s ease;
+            animation: slideLeft 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .option:hover::before {
+            left: 100%;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            transform: translateX(15px);
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .option.correct {
+            border-color: #4caf50;
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            animation: correctAnswer 0.6s ease;
+        }
+        
+        .option.incorrect {
+            border-color: #f44336;
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            animation: shake 0.5s ease;
+        }
+        
+        .option.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        
+        .feedback {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 18px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.2em;
+            animation: fadeIn 0.5s ease;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .feedback.correct {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border: 2px solid #4caf50;
+        }
+        
+        .feedback.incorrect {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border: 2px solid #f44336;
+        }
+        
+        .feedback.timeout {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+            color: #856404;
+            border: 2px solid #ffc107;
+        }
+        
+        .next-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 15px;
+            font-size: 1.3em;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 30px;
+            width: 100%;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .next-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(102, 126, 234, 0.6);
+        }
+        
+        .next-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Results Screen - Epic */
+        .results-container {
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .results-trophy {
+            font-size: 8em;
+            animation: trophyEntrance 1s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            margin-bottom: 30px;
+            filter: drop-shadow(0 10px 30px rgba(255, 215, 0, 0.5));
+        }
+        
+        @keyframes trophyEntrance {
+            0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        
+        .results-title {
+            font-size: 3.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease 0.2s both;
+        }
+        
+        .score-display {
+            font-size: 5em;
+            font-weight: 900;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 30px 0;
+            animation: scoreCount 1s ease 0.4s both;
+            text-shadow: 0 5px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        @keyframes scoreCount {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .results-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+        
+        .result-stat-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            padding: 30px;
+            border-radius: 20px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .result-stat-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .result-stat-value {
+            font-size: 2em;
+            font-weight: 800;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .result-stat-label {
+            font-size: 1em;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .results-message {
+            font-size: 1.5em;
+            color: #666;
+            margin: 30px 0;
+            animation: fadeIn 1s ease 0.6s both;
+            line-height: 1.6;
+        }
+        
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            z-index: 9999;
+        }
+        
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        .confetti-piece {
+            position: fixed;
+            width: 8px;
+            height: 12px;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        
+        .logout-btn:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255,255,255,0.3);
+        }
+        
+        .hidden { display: none; }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+        
+        @keyframes correctAnswer {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="particle particle-1" style="left: 5%; animation-delay: 0s;"></div>
+    <div class="particle particle-2" style="left: 15%; animation-delay: 2s;"></div>
+    <div class="particle particle-3" style="left: 25%; animation-delay: 1s;"></div>
+    <div class="particle particle-1" style="left: 35%; animation-delay: 3s;"></div>
+    <div class="particle particle-2" style="left: 45%; animation-delay: 1.5s;"></div>
+    <div class="particle particle-3" style="left: 55%; animation-delay: 4s;"></div>
+    <div class="particle particle-1" style="left: 65%; animation-delay: 2.5s;"></div>
+    <div class="particle particle-2" style="left: 75%; animation-delay: 0.5s;"></div>
+    <div class="particle particle-3" style="left: 85%; animation-delay: 3.5s;"></div>
+    <div class="particle particle-1" style="left: 95%; animation-delay: 1s;"></div>
+    <div class="particle particle-2" style="left: 10%; animation-delay: 4.5s;"></div>
+    <div class="particle particle-3" style="left: 30%; animation-delay: 2s;"></div>
+    <div class="particle particle-1" style="left: 50%; animation-delay: 3.8s;"></div>
+    <div class="particle particle-2" style="left: 70%; animation-delay: 1.2s;"></div>
+    <div class="particle particle-3" style="left: 90%; animation-delay: 2.8s;"></div>
+
+    <div class="container">
+        <!-- Welcome/Login Screen -->
+        <div class="welcome-screen" id="welcomeScreen">
+            <div class="welcome-logo-container">
+                <div class="glow-ring"></div>
+                <div class="welcome-logo">🎯</div>
+            </div>
+            <h1 class="welcome-title">QuizMaster Pro</h1>
+            <p class="welcome-subtitle">Elevate Your Knowledge, Master Every Challenge</p>
+            
+            <div class="login-box">
+                <h2 class="login-title">Welcome!</h2>
+                <div class="input-group">
+                    <label class="input-label">Enter Your Name</label>
+                    <input type="text" class="input-field" id="userName" placeholder="Your name here..." />
+                </div>
+                <button class="login-btn" onclick="login()">
+                    <span style="position: relative; z-index: 1;">Begin Your Journey 🚀</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Home Screen -->
+        <div class="home-screen hidden" id="homeScreen">
+            <div class="top-bar">
+                <div class="user-section">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <div class="user-info">
+                        <h3 id="displayName">User</h3>
+                        <p>Quiz Champion</p>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-value" id="totalScore">0</span>
+                        <span class="stat-label">Total Score</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-value" id="accuracy">0%</span>
+                        <span class="stat-label">Accuracy</span>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="welcome-banner">
+                <h2 id="greetingText">Welcome! 👋</h2>
+                <p>Ready to test your knowledge and climb the leaderboard?</p>
+            </div>
+
+            <div class="streak-section">
+                <div class="streak-card">
+                    <div class="streak-icon">🔥</div>
+                    <div class="streak-value" id="streakDays">0</div>
+                    <div class="streak-label">Day Streak</div>
+                </div>
+                <div class="streak-card">
+                    <div class="streak-icon">🏆</div>
+                    <div class="streak-value" id="quizzesCompleted">0</div>
+                    <div class="streak-label">Quizzes Done</div>
+                </div>
+                <div class="streak-card">
+                    <div class="streak-icon">⭐</div>
+                    <div class="streak-value" id="bestScore">0</div>
+                    <div class="streak-label">Best Score</div>
+                </div>
+                <div class="streak-card">
+                    <div class="streak-icon">🎯</div>
+                    <div class="streak-value" id="perfectScores">0</div>
+                    <div class="streak-label">Perfect Scores</div>
+                </div>
+            </div>
+
+            <div class="start-quiz-section">
+                <h2 style="font-size: 2.5em; color: #333; margin-bottom: 40px; font-weight: 800;">Ready to Challenge Yourself?</h2>
+                <button class="start-quiz-btn" onclick="goToTopics()">
+                    <span style="position: relative; z-index: 1;">Start Quiz 🎓</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Topic Selection Screen -->
+        <div class="quiz-box hidden" id="topicScreen">
+            <button class="back-btn" onclick="backToHome()">← Back to Home</button>
+            <h2 class="topic-title">Choose Your Topic</h2>
+            <p class="topic-subtitle">Select a category to test your knowledge</p>
+            <div class="topics-grid" id="topicsGrid"></div>
+        </div>
+
+        <!-- Difficulty Screen -->
+        <div class="quiz-box hidden" id="difficultyScreen">
+            <h2 class="topic-title">Select Difficulty</h2>
+            <p class="topic-subtitle">Choose your challenge level</p>
+            <div class="difficulty-buttons">
+                <button class="difficulty-btn easy" onclick="startQuiz('Easy')">😊<br>Easy<br><small>10 Questions</small></button>
+                <button class="difficulty-btn hard" onclick="startQuiz('Hard')">😤<br>Hard<br><small>10 Questions</small></button>
+                <button class="difficulty-btn very-hard" onclick="startQuiz('Very Hard')">🔥<br>Very Hard<br><small>10 Questions</small></button>
+                <button class="difficulty-btn super-hard" onclick="startQuiz('Super Hard')">💀<br>Super Hard<br><small>10 Questions</small></button>
+            </div>
+            <button class="back-btn" onclick="backToTopics()">← Back</button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div class="quiz-box hidden" id="quizScreen">
+            <div class="question-header">
+                <span class="question-number" id="questionNumber">Question 1 of 10</span>
+                <span class="timer" id="timer">⏱️ 30s</span>
+            </div>
+            <div class="question" id="question"></div>
+            <div class="options" id="options"></div>
+            <div id="feedback" class="feedback hidden"></div>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()" disabled>Next Question →</button>
+        </div>
+
+        <!-- Results Screen -->
+        <div class="quiz-box hidden" id="resultsScreen">
+            <div class="results-container">
+                <div class="results-trophy" id="resultsTrophy">🏆</div>
+                <h2 class="results-title">Quiz Complete!</h2>
+                <div class="score-display" id="finalScore">0 Points</div>
+                
+                <div class="results-stats">
+                    <div class="result-stat-card">
+                        <div class="result-stat-icon">✅</div>
+                        <div class="result-stat-value" id="correctCount">0</div>
+                        <div class="result-stat-label">Correct</div>
+                    </div>
+                    <div class="result-stat-card">
+                        <div class="result-stat-icon">❌</div>
+                        <div class="result-stat-value" id="incorrectCount">0</div>
+                        <div class="result-stat-label">Incorrect</div>
+                    </div>
+                    <div class="result-stat-card">
+                        <div class="result-stat-icon">⏱️</div>
+                        <div class="result-stat-value" id="timeoutCountDisplay">0</div>
+                        <div class="result-stat-label">Timeouts</div>
+                    </div>
+                    <div class="result-stat-card">
+                        <div class="result-stat-icon">📊</div>
+                        <div class="result-stat-value" id="accuracyPercent">0%</div>
+                        <div class="result-stat-label">Accuracy</div>
+                    </div>
+                </div>
+                
+                <div class="results-message" id="resultMessage"></div>
+                
+                <button class="next-btn" onclick="backToHome()">Back to Home 🏠</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        var quizData = {
+            "Geopolitics": {
+                icon: "🌍",
+                questions: {
+                    "Easy": [
+                        { q: "Capital of South Sudan?", opts: ["Juba", "Nairobi", "Khartoum", "Addis Ababa"], correct: 0 },
+                        { q: "Country that withdrew from TPP?", opts: ["USA", "Canada", "Japan", "Australia"], correct: 0 },
+                        { q: "City hosting the International Court of Justice?", opts: ["The Hague", "Geneva", "New York", "Vienna"], correct: 0 },
+                        { q: "Which organization has veto power in the UN?", opts: ["Security Council", "General Assembly", "UNESCO", "WHO"], correct: 0 },
+                        { q: "Capital of the European Union?", opts: ["Brussels", "Paris", "Berlin", "Amsterdam"], correct: 0 },
+                        { q: "Number of permanent members in UN Security Council?", opts: ["5", "10", "15", "20"], correct: 0 },
+                        { q: "NATO headquarters located in?", opts: ["Brussels", "Washington", "London", "Paris"], correct: 0 },
+                        { q: "Largest country by land area?", opts: ["Russia", "Canada", "China", "USA"], correct: 0 },
+                        { q: "Which country left the EU in 2020?", opts: ["United Kingdom", "Norway", "Switzerland", "Iceland"], correct: 0 },
+                        { q: "G7 stands for Group of?", opts: ["Seven", "Seventy", "Seventeen", "Seven Hundred"], correct: 0 }
+                    ],
+                    "Hard": [
+                        { q: "Abraham Accords were signed between:", opts: ["Israel & UAE", "Israel & Saudi Arabia", "Egypt & Jordan", "Qatar & Bahrain"], correct: 0 },
+                        { q: "UN Security Council presidency in 2025?", opts: ["Brazil", "France", "Japan", "Canada"], correct: 0 },
+                        { q: "SCO focuses on which regions?", opts: ["Central & South Asia", "Middle East", "South America", "Pacific Islands"], correct: 0 },
+                        { q: "Belt and Road Initiative launched by?", opts: ["China", "Russia", "India", "Japan"], correct: 0 },
+                        { q: "ASEAN headquarters located in?", opts: ["Jakarta", "Singapore", "Bangkok", "Manila"], correct: 0 },
+                        { q: "Minsk Agreements relate to which conflict?", opts: ["Ukraine", "Syria", "Yemen", "Libya"], correct: 0 },
+                        { q: "African Union headquarters in?", opts: ["Addis Ababa", "Cairo", "Nairobi", "Johannesburg"], correct: 0 },
+                        { q: "Strait of Hormuz connects to which body of water?", opts: ["Persian Gulf", "Red Sea", "Mediterranean", "Black Sea"], correct: 0 },
+                        { q: "Kashmir dispute is between?", opts: ["India & Pakistan", "India & China", "Pakistan & Afghanistan", "India & Nepal"], correct: 0 },
+                        { q: "Nordic Council includes how many countries?", opts: ["5", "3", "7", "4"], correct: 0 }
+                    ],
+                    "Very Hard": [
+                        { q: "Main objective of the Quad alliance?", opts: ["Indo-Pacific security", "Space exploration", "Climate policy", "Cryptocurrency regulation"], correct: 0 },
+                        { q: "Current Secretary-General of NATO?", opts: ["Jens Stoltenberg", "Antonio Guterres", "Ursula von der Leyen", "Tedros Adhanom"], correct: 0 },
+                        { q: "Which country recently joined BRICS in 2025?", opts: ["Argentina", "Egypt", "Spain", "Norway"], correct: 0 },
+                        { q: "Durand Line is a border between?", opts: ["Pakistan & Afghanistan", "India & Pakistan", "Iran & Afghanistan", "India & China"], correct: 0 },
+                        { q: "RCEP agreement excludes which major economy?", opts: ["India", "China", "Japan", "Australia"], correct: 0 },
+                        { q: "Visegrad Group consists of how many countries?", opts: ["4", "3", "5", "6"], correct: 0 },
+                        { q: "Treaty of Westphalia ended which war?", opts: ["Thirty Years War", "World War I", "Hundred Years War", "Seven Years War"], correct: 0 },
+                        { q: "CSTO is a military alliance led by?", opts: ["Russia", "China", "USA", "France"], correct: 0 },
+                        { q: "Golan Heights disputed between?", opts: ["Israel & Syria", "Israel & Lebanon", "Syria & Turkey", "Jordan & Syria"], correct: 0 },
+                        { q: "EEZ (Exclusive Economic Zone) extends how many nautical miles?", opts: ["200", "100", "300", "500"], correct: 0 }
+                    ],
+                    "Super Hard": [
+                        { q: "Main purpose of the Arctic Council?", opts: ["Sustainable development & environmental protection", "Military alliance", "Cryptocurrency regulation", "Space exploration"], correct: 0 },
+                        { q: "Treaty of Tilsit was signed between?", opts: ["France & Russia", "France & Britain", "Russia & Prussia", "Austria & France"], correct: 0 },
+                        { q: "Sykes-Picot Agreement divided which region?", opts: ["Middle East", "Africa", "South Asia", "Central Asia"], correct: 0 },
+                        { q: "McMahon Line defines border between?", opts: ["India & China", "India & Pakistan", "China & Russia", "India & Myanmar"], correct: 0 },
+                        { q: "Treaty of Tordesillas divided the world between?", opts: ["Spain & Portugal", "Britain & France", "Netherlands & Britain", "Spain & France"], correct: 0 },
+                        { q: "Quad Plus includes which additional country?", opts: ["South Korea", "Indonesia", "Thailand", "Philippines"], correct: 0 },
+                        { q: "AUKUS pact includes which three countries?", opts: ["Australia, UK, USA", "Australia, Korea, USA", "Austria, UK, USA", "Australia, UAE, USA"], correct: 0 },
+                        { q: "Spratly Islands dispute involves how many claimants?", opts: ["6", "4", "5", "7"], correct: 0 },
+                        { q: "Treaty of Lausanne replaced which treaty?", opts: ["Treaty of Sevres", "Treaty of Versailles", "Treaty of Trianon", "Treaty of Brest-Litovsk"], correct: 0 },
+                        { q: "Mercosur primarily focuses on which region?", opts: ["South America", "Central America", "Caribbean", "North America"], correct: 0 }
+                    ]
+                }
+            },
+            "Current Affairs": {
+                icon: "📰",
+                questions: {
+                    "Easy": [
+                        { q: "G20 summit 2025 host?", opts: ["Brazil", "Germany", "India", "Saudi Arabia"], correct: 0 },
+                        { q: "City with major flooding recently?", opts: ["Jakarta", "London", "New York", "Tokyo"], correct: 0 },
+                        { q: "First country legalizing autonomous AI vehicles?", opts: ["Singapore", "Germany", "Canada", "France"], correct: 0 },
+                        { q: "Most used social media platform globally?", opts: ["Facebook", "Twitter", "Instagram", "TikTok"], correct: 0 },
+                        { q: "2024 Olympics host city?", opts: ["Paris", "Tokyo", "Los Angeles", "Brisbane"], correct: 0 },
+                        { q: "Current US President?", opts: ["Donald Trump", "Joe Biden", "Barack Obama", "Kamala Harris"], correct: 0 },
+                        { q: "COVID-19 pandemic started in which year?", opts: ["2020", "2019", "2021", "2018"], correct: 0 },
+                        { q: "Cryptocurrency that reached highest value?", opts: ["Bitcoin", "Ethereum", "Dogecoin", "Ripple"], correct: 0 },
+                        { q: "SpaceX founded by?", opts: ["Elon Musk", "Jeff Bezos", "Richard Branson", "Bill Gates"], correct: 0 },
+                        { q: "ChatGPT developed by?", opts: ["OpenAI", "Google", "Microsoft", "Meta"], correct: 0 }
+                    ],
+                    "Hard": [
+                        { q: "COP30 agreement update in 2025?", opts: ["Paris Agreement targets updated", "Kyoto Protocol reinstated", "Montreal Protocol extended", "Green New Deal launched"], correct: 0 },
+                        { q: "European Commission President?", opts: ["Ursula von der Leyen", "Charles Michel", "Emmanuel Macron", "Angela Merkel"], correct: 0 },
+                        { q: "Top-selling vaccine 2025?", opts: ["COVID-19 mRNA", "Polio", "Flu", "Malaria"], correct: 0 },
+                        { q: "India's lunar mission name?", opts: ["Chandrayaan", "Mangalyaan", "Gaganyaan", "Aditya"], correct: 0 },
+                        { q: "AI regulation act passed by?", opts: ["European Union", "United States", "China", "Japan"], correct: 0 },
+                        { q: "Metaverse concept popularized by?", opts: ["Meta (Facebook)", "Apple", "Google", "Microsoft"], correct: 0 },
+                        { q: "Wagner Group associated with which country?", opts: ["Russia", "Ukraine", "Belarus", "Poland"], correct: 0 },
+                        { q: "Silicon Valley Bank collapsed in?", opts: ["2023", "2024", "2022", "2025"], correct: 0 },
+                        { q: "Twitter rebranded to?", opts: ["X", "Meta", "Threads", "Blue"], correct: 0 },
+                        { q: "UAE's Mars mission called?", opts: ["Hope", "Perseverance", "Tianwen", "Mangalyaan"], correct: 0 }
+                    ],
+                    "Very Hard": [
+                        { q: "Global inflation 2025?", opts: ["4.5%", "10%", "2%", "8%"], correct: 0 },
+                        { q: "First civilian lunar mission 2025?", opts: ["Japan", "USA", "India", "Russia"], correct: 0 },
+                        { q: "Global organization issuing pandemic alert 2025?", opts: ["WHO", "UNICEF", "WTO", "IMF"], correct: 0 },
+                        { q: "Largest IPO of 2024?", opts: ["Saudi Aramco", "Tesla", "Amazon", "Apple"], correct: 0 },
+                        { q: "Country with most unicorn startups 2025?", opts: ["USA", "China", "India", "UK"], correct: 0 },
+                        { q: "Quantum supremacy first claimed by?", opts: ["Google", "IBM", "Microsoft", "Intel"], correct: 0 },
+                        { q: "First commercial space station planned by?", opts: ["Axiom Space", "Blue Origin", "SpaceX", "Virgin Galactic"], correct: 0 },
+                        { q: "CBDC (Central Bank Digital Currency) first launched by?", opts: ["Bahamas", "China", "Sweden", "India"], correct: 0 },
+                        { q: "Global semiconductor shortage peak year?", opts: ["2021", "2020", "2022", "2023"], correct: 0 },
+                        { q: "First country to ban TikTok nationwide?", opts: ["India", "USA", "Australia", "UK"], correct: 0 }
+                    ],
+                    "Super Hard": [
+                        { q: "2025 Nobel Peace Prize winner?", opts: ["Malala Yousafzai", "Greta Thunberg", "Elon Musk", "Angela Merkel"], correct: 0 },
+                        { q: "First AI-generated artwork sold at Christie's?", opts: ["Portrait of Edmond Belamy", "The Next Rembrandt", "AI Dreams", "Digital Mona"], correct: 0 },
+                        { q: "Largest underwater tunnel project 2025?", opts: ["Fehmarnbelt Tunnel", "Channel Tunnel", "Seikan Tunnel", "Marmaray"], correct: 0 },
+                        { q: "First fully autonomous city district?", opts: ["NEOM", "Masdar City", "Songdo", "Sidewalk Toronto"], correct: 0 },
+                        { q: "Breakthrough Prize in Mathematics 2025 awarded for?", opts: ["Langlands Program", "Riemann Hypothesis", "P vs NP", "Navier-Stokes"], correct: 0 },
+                        { q: "First commercial nuclear fusion plant location?", opts: ["UK", "France", "USA", "China"], correct: 0 },
+                        { q: "Largest carbon capture facility operates in?", opts: ["Iceland", "Norway", "Canada", "USA"], correct: 0 },
+                        { q: "First 6G network test conducted by?", opts: ["China", "South Korea", "Japan", "USA"], correct: 0 },
+                        { q: "Global plastic treaty negotiations hosted by?", opts: ["Kenya", "Norway", "France", "Japan"], correct: 0 },
+                        { q: "First brain-computer interface implant approved for?", opts: ["Paralysis treatment", "Memory enhancement", "Language learning", "Gaming"], correct: 0 }
+                    ]
+                }
+            },
+            "Finance": {
+                icon: "💰",
+                questions: {
+                    "Easy": [
+                        { q: "Maximum GST rate in India 2025?", opts: ["28%", "18%", "12%", "5%"], correct: 0 },
+                        { q: "Country introducing digital currency as legal tender?", opts: ["Bahamas", "India", "USA", "UK"], correct: 0 },
+                        { q: "Gold price per ounce USD (approx 2025)?", opts: ["$2,100", "$1,500", "$1,200", "$1,800"], correct: 0 },
+                        { q: "What does GDP stand for?", opts: ["Gross Domestic Product", "General Development Plan", "Global Distribution Process", "Government Deficit Program"], correct: 0 },
+                        { q: "Stock exchange symbol for Apple?", opts: ["AAPL", "APPL", "APL", "APLE"], correct: 0 },
+                        { q: "Currency of Japan?", opts: ["Yen", "Yuan", "Won", "Ringgit"], correct: 0 },
+                        { q: "What is inflation?", opts: ["Rising prices", "Falling prices", "Stable prices", "No prices"], correct: 0 },
+                        { q: "IMF stands for?", opts: ["International Monetary Fund", "Indian Money Fund", "Internal Market Finance", "Investment Management Firm"], correct: 0 },
+                        { q: "Bitcoin is a type of?", opts: ["Cryptocurrency", "Stock", "Bond", "Commodity"], correct: 0 },
+                        { q: "NYSE located in which city?", opts: ["New York", "London", "Tokyo", "Hong Kong"], correct: 0 }
+                    ],
+                    "Hard": [
+                        { q: "US Federal Reserve interest rate (Oct 2025)?", opts: ["5.25%", "2.5%", "7%", "3%"], correct: 0 },
+                        { q: "Bank collapsed in 2025?", opts: ["Silicon Valley Bank", "JP Morgan", "HSBC", "Barclays"], correct: 0 },
+                        { q: "IMF GDP growth India 2025?", opts: ["6.2%", "4%", "3.5%", "5%"], correct: 0 },
+                        { q: "Largest sovereign wealth fund?", opts: ["Norway", "Saudi Arabia", "UAE", "Singapore"], correct: 0 },
+                        { q: "Basel III regulations focus on?", opts: ["Banking capital", "Trade tariffs", "Tax evasion", "Currency exchange"], correct: 0 },
+                        { q: "LIBOR replaced by?", opts: ["SOFR", "EURIBOR", "TIBOR", "HIBOR"], correct: 0 },
+                        { q: "Negative interest rates first implemented by?", opts: ["Sweden", "Japan", "Switzerland", "Denmark"], correct: 0 },
+                        { q: "Largest commodity exchange?", opts: ["CME Group", "NYSE", "NASDAQ", "LSE"], correct: 0 },
+                        { q: "What is quantitative easing?", opts: ["Central bank buying bonds", "Raising interest rates", "Printing money", "Reducing taxes"], correct: 0 },
+                        { q: "Credit rating agency headquartered in US?", opts: ["Moody's", "CRISIL", "DBRS", "Fitch"], correct: 0 }
+                    ],
+                    "Very Hard": [
+                        { q: "Company with $5 trillion market cap 2025?", opts: ["Apple", "Microsoft", "Amazon", "Tesla"], correct: 0 },
+                        { q: "Current CEO of World Bank?", opts: ["Ajay Banga", "Kristalina Georgieva", "David Malpass", "Christine Lagarde"], correct: 0 },
+                        { q: "#2 cryptocurrency 2025?", opts: ["Binance Coin", "Ethereum", "Solana", "Cardano"], correct: 0 },
+                        { q: "Highest P/E ratio sector 2025?", opts: ["Technology", "Energy", "Healthcare", "Financials"], correct: 0 },
+                        { q: "Yield curve inversion typically signals?", opts: ["Recession", "Boom", "Inflation", "Deflation"], correct: 0 },
+                        { q: "First country with negative GDP growth 2025?", opts: ["Germany", "Japan", "UK", "France"], correct: 0 },
+                        { q: "Largest M&A deal 2024?", opts: ["Microsoft-Activision", "Amazon-MGM", "Disney-Fox", "Vodafone-Idea"], correct: 0 },
+                        { q: "Stablecoin with largest market cap?", opts: ["USDT", "USDC", "BUSD", "DAI"], correct: 0 },
+                        { q: "Bretton Woods system ended in?", opts: ["1971", "1945", "1989", "2001"], correct: 0 },
+                        { q: "Flash crash of 2010 triggered by?", opts: ["Algorithmic trading", "Terrorist attack", "Bank failure", "Currency crisis"], correct: 0 }
+                    ],
+                    "Super Hard": [
+                        { q: "US national debt 2025 (approx)?", opts: ["$35 trillion", "$25 trillion", "$40 trillion", "$30 trillion"], correct: 0 },
+                        { q: "Largest pension fund globally?", opts: ["GPIF Japan", "CalPERS", "Norway SWF", "CPP Canada"], correct: 0 },
+                        { q: "First Bitcoin ETF approved in USA?", opts: ["2021", "2017", "2023", "2019"], correct: 0 },
+                        { q: "Modern Portfolio Theory developed by?", opts: ["Harry Markowitz", "William Sharpe", "Eugene Fama", "John Bogle"], correct: 0 },
+                        { q: "Black-Scholes model calculates?", opts: ["Option pricing", "Stock valuation", "Bond yields", "Currency rates"], correct: 0 },
+                        { q: "Largest gold reserves held by?", opts: ["USA", "Germany", "Italy", "France"], correct: 0 },
+                        { q: "First stock exchange established?", opts: ["Amsterdam", "London", "New York", "Paris"], correct: 0 },
+                        { q: "Dodd-Frank Act passed after?", opts: ["2008 Financial Crisis", "Dot-com Bubble", "Asian Financial Crisis", "COVID-19"], correct: 0 },
+                        { q: "Credit default swap gained prominence during?", opts: ["2008 Crisis", "1987 Crash", "2000 Bubble", "1929 Depression"], correct: 0 },
+                        { q: "First cryptocurrency futures launched by?", opts: ["CME", "NASDAQ", "NYSE", "ICE"], correct: 0 }
+                    ]
+                }
+            },
+            "Science & Technology": {
+                icon: "🔬",
+                questions: {
+                    "Easy": [
+                        { q: "Most popular programming language 2025?", opts: ["Python", "Java", "C++", "Rust"], correct: 0 },
+                        { q: "Autonomous commercial drone network operator?", opts: ["Amazon", "Google", "Tesla", "SpaceX"], correct: 0 },
+                        { q: "FDA-approved CRISPR therapy targets which disease?", opts: ["Sickle Cell", "Diabetes", "Alzheimer's", "Cancer"], correct: 0 },
+                        { q: "AI stands for?", opts: ["Artificial Intelligence", "Automated Integration", "Advanced Internet", "Applied Innovation"], correct: 0 },
+                        { q: "Speed of light approximately?", opts: ["300,000 km/s", "150,000 km/s", "500,000 km/s", "100,000 km/s"], correct: 0 },
+                        { q: "Smallest unit of life?", opts: ["Cell", "Atom", "Molecule", "Organ"], correct: 0 },
+                        { q: "DNA stands for?", opts: ["Deoxyribonucleic Acid", "Dynamic Nuclear Acid", "Digital Network Access", "Direct Nitrogen Analysis"], correct: 0 },
+                        { q: "Planet closest to the Sun?", opts: ["Mercury", "Venus", "Mars", "Earth"], correct: 0 },
+                        { q: "Human body has how many chromosomes?", opts: ["46", "23", "48", "92"], correct: 0 },
+                        { q: "Inventor of the World Wide Web?", opts: ["Tim Berners-Lee", "Bill Gates", "Steve Jobs", "Mark Zuckerberg"], correct: 0 }
+                    ],
+                    "Hard": [
+                        { q: "AI model surpassing GPT-5 in 2025?", opts: ["Gemini 2", "Claude 3", "Bard", "LLaMA 3"], correct: 0 },
+                        { q: "Country achieving nuclear fusion electricity in 2025?", opts: ["China", "USA", "UK", "Germany"], correct: 0 },
+                        { q: "Goal of Artemis III mission?", opts: ["Return humans to the Moon", "Mars colonization", "Asteroid mining", "ISS construction"], correct: 0 },
+                        { q: "CERN's particle accelerator called?", opts: ["Large Hadron Collider", "Super Collider", "Particle Smasher", "Atom Breaker"], correct: 0 },
+                        { q: "First mRNA vaccine approved for?", opts: ["COVID-19", "Influenza", "HIV", "Malaria"], correct: 0 },
+                        { q: "Quantum computer uses which particles?", opts: ["Qubits", "Bits", "Bytes", "Atoms"], correct: 0 },
+                        { q: "JWST launched in which year?", opts: ["2021", "2020", "2022", "2019"], correct: 0 },
+                        { q: "5G network operates on which frequency?", opts: ["Millimeter wave", "Radio wave", "Microwave", "Infrared"], correct: 0 },
+                        { q: "Higgs boson discovered in?", opts: ["2012", "2010", "2015", "2008"], correct: 0 },
+                        { q: "First gene-edited babies born in?", opts: ["China", "USA", "UK", "Japan"], correct: 0 }
+                    ],
+                    "Very Hard": [
+                        { q: "Quantum computing language 2025?", opts: ["Q#", "Python", "Java", "Rust"], correct: 0 },
+                        { q: "Hypersonic speed record achieved?", opts: ["Mach 9", "Mach 5", "Mach 7", "Mach 6"], correct: 0 },
+                        { q: "Nearest potentially habitable exoplanet?", opts: ["Proxima Centauri b", "Kepler-186f", "TRAPPIST-1e", "Gliese 667Cc"], correct: 0 },
+                        { q: "First synthetic organism created by?", opts: ["Craig Venter", "James Watson", "Francis Crick", "Rosalind Franklin"], correct: 0 },
+                        { q: "Graphene discovered in which year?", opts: ["2004", "2000", "2010", "1998"], correct: 0 },
+                        { q: "AlphaGo defeated world champion in?", opts: ["Go", "Chess", "Poker", "Shogi"], correct: 0 },
+                        { q: "CRISPR-Cas9 editing won Nobel Prize in?", opts: ["2020", "2018", "2022", "2019"], correct: 0 },
+                        { q: "First image of black hole captured by?", opts: ["Event Horizon Telescope", "Hubble", "JWST", "Chandra"], correct: 0 },
+                        { q: "Neuromorphic chips mimic?", opts: ["Human brain", "DNA", "Quantum particles", "Neural networks"], correct: 0 },
+                        { q: "Voyager 1 entered interstellar space in?", opts: ["2012", "2000", "2020", "1990"], correct: 0 }
+                    ],
+                    "Super Hard": [
+                        { q: "2025 Nobel Prize in Physics winner?", opts: ["Alain Aspect", "John Bardeen", "Albert Einstein", "Marie Curie"], correct: 0 },
+                        { q: "Breakthrough in room-temperature superconductivity claimed at?", opts: ["University of Rochester", "MIT", "Stanford", "Caltech"], correct: 0 },
+                        { q: "First demonstration of quantum supremacy by?", opts: ["Google", "IBM", "Intel", "Microsoft"], correct: 0 },
+                        { q: "Planck constant value (approx)?", opts: ["6.626 × 10^-34 J·s", "3.14 × 10^-10 J·s", "9.8 × 10^-20 J·s", "1.6 × 10^-19 J·s"], correct: 0 },
+                        { q: "First CRISPR clinical trial for humans?", opts: ["2016", "2012", "2020", "2018"], correct: 0 },
+                        { q: "Quantum entanglement experimentally verified by?", opts: ["Alain Aspect", "John Bell", "Erwin Schrödinger", "Niels Bohr"], correct: 0 },
+                        { q: "Drake Equation estimates?", opts: ["Extraterrestrial civilizations", "Black holes", "Exoplanets", "Star formation"], correct: 0 },
+                        { q: "First atomic clock accuracy?", opts: ["1 second in 100 million years", "1 second per year", "1 second per century", "1 second per day"], correct: 0 },
+                        { q: "Longest wavelength in EM spectrum?", opts: ["Radio waves", "Infrared", "Microwaves", "Visible light"], correct: 0 },
+                        { q: "Standard Model has how many elementary particles?", opts: ["17", "12", "24", "8"], correct: 0 }
+                    ]
+                }
+            },
+            "History & Culture": {
+                icon: "📚",
+                questions: {
+                    "Easy": [
+                        { q: "India gained independence in which year?", opts: ["1947", "1950", "1935", "1945"], correct: 0 },
+                        { q: "Who painted the Sistine Chapel ceiling?", opts: ["Michelangelo", "Leonardo da Vinci", "Raphael", "Donatello"], correct: 0 },
+                        { q: "Culture celebrating Day of the Dead?", opts: ["Mexican", "Japanese", "Brazilian", "Indian"], correct: 0 },
+                        { q: "Great Wall of China built by?", opts: ["Qin Dynasty", "Han Dynasty", "Ming Dynasty", "Tang Dynasty"], correct: 0 },
+                        { q: "World War II ended in?", opts: ["1945", "1944", "1946", "1943"], correct: 0 },
+                        { q: "First man on the moon?", opts: ["Neil Armstrong", "Buzz Aldrin", "Yuri Gagarin", "Alan Shepard"], correct: 0 },
+                        { q: "Statue of Liberty was a gift from?", opts: ["France", "England", "Spain", "Italy"], correct: 0 },
+                        { q: "Ancient Olympic Games originated in?", opts: ["Greece", "Rome", "Egypt", "Persia"], correct: 0 },
+                        { q: "Berlin Wall fell in?", opts: ["1989", "1991", "1985", "1987"], correct: 0 },
+                        { q: "Shakespeare was born in?", opts: ["England", "France", "Italy", "Spain"], correct: 0 }
+                    ],
+                    "Hard": [
+                        { q: "Who wrote The Prince?", opts: ["Machiavelli", "Shakespeare", "Plato", "Hobbes"], correct: 0 },
+                        { q: "Dynasty that built the Forbidden City?", opts: ["Ming", "Qing", "Han", "Tang"], correct: 0 },
+                        { q: "Empire ruled by Suleiman the Magnificent?", opts: ["Ottoman", "Mughal", "Persian", "Roman"], correct: 0 },
+                        { q: "Battle of Hastings occurred in?", opts: ["1066", "1215", "1492", "1066"], correct: 0 },
+                        { q: "French Revolution started in?", opts: ["1789", "1776", "1815", "1799"], correct: 0 },
+                        { q: "Silk Road connected which regions?", opts: ["Asia & Europe", "Africa & Asia", "Europe & Americas", "Asia & Americas"], correct: 0 },
+                        { q: "Industrial Revolution began in?", opts: ["Britain", "France", "Germany", "USA"], correct: 0 },
+                        { q: "Magna Carta signed in?", opts: ["1215", "1066", "1492", "1776"], correct: 0 },
+                        { q: "Black Death pandemic occurred in?", opts: ["14th century", "11th century", "16th century", "18th century"], correct: 0 },
+                        { q: "First university in the world?", opts: ["University of Bologna", "Oxford", "Cambridge", "Sorbonne"], correct: 0 }
+                    ],
+                    "Very Hard": [
+                        { q: "Civilization that invented cuneiform?", opts: ["Sumerians", "Egyptians", "Greeks", "Romans"], correct: 0 },
+                        { q: "Oldest known epic poem?", opts: ["Epic of Gilgamesh", "Iliad", "Mahabharata", "Odyssey"], correct: 0 },
+                        { q: "Where is The Last Supper painted?", opts: ["Italy", "France", "Spain", "Germany"], correct: 0 },
+                        { q: "Peace of Westphalia ended which war?", opts: ["Thirty Years War", "Hundred Years War", "Seven Years War", "Eighty Years War"], correct: 0 },
+                        { q: "Angkor Wat built by which empire?", opts: ["Khmer", "Thai", "Vietnamese", "Burmese"], correct: 0 },
+                        { q: "Code of Hammurabi originated in?", opts: ["Babylon", "Egypt", "Persia", "Greece"], correct: 0 },
+                        { q: "Gunpowder invented in?", opts: ["China", "India", "Arabia", "Persia"], correct: 0 },
+                        { q: "First written constitution?", opts: ["USA", "France", "England", "Poland"], correct: 0 },
+                        { q: "Aztec capital city was?", opts: ["Tenochtitlan", "Cusco", "Machu Picchu", "Tikal"], correct: 0 },
+                        { q: "Renaissance began in?", opts: ["Italy", "France", "England", "Spain"], correct: 0 }
+                    ],
+                    "Super Hard": [
+                        { q: "Rosetta Stone helped decipher which language?", opts: ["Egyptian Hieroglyphs", "Latin", "Sanskrit", "Greek"], correct: 0 },
+                        { q: "Treaty of Tordesillas divided world between?", opts: ["Spain & Portugal", "England & France", "Holland & Spain", "France & Portugal"], correct: 0 },
+                        { q: "Peloponnesian War was between?", opts: ["Athens & Sparta", "Rome & Carthage", "Persia & Greece", "Macedonia & Thebes"], correct: 0 },
+                        { q: "Council of Nicaea convened in?", opts: ["325 AD", "100 AD", "500 AD", "800 AD"], correct: 0 },
+                        { q: "Oldest known writing system?", opts: ["Cuneiform", "Hieroglyphics", "Sanskrit", "Chinese"], correct: 0 },
+                        { q: "Inca Empire capital?", opts: ["Cusco", "Lima", "Quito", "La Paz"], correct: 0 },
+                        { q: "First printed book using movable type?", opts: ["Gutenberg Bible", "Diamond Sutra", "Quran", "Vedas"], correct: 0 },
+                        { q: "Byzantine Empire fell in?", opts: ["1453", "1204", "1492", "1500"], correct: 0 },
+                        { q: "Indus Valley Civilization peak period?", opts: ["2600-1900 BCE", "3000-2000 BCE", "1500-500 BCE", "500 BCE-500 CE"], correct: 0 },
+                        { q: "First human civilization developed in?", opts: ["Mesopotamia", "Egypt", "China", "India"], correct: 0 }
+                    ]
+                }
+            }
+        };
+
+        var userData = {
+            name: '',
+            totalScore: 0,
+            quizzesCompleted: 0,
+            correctAnswers: 0,
+            totalAnswers: 0,
+            streakDays: 0,
+            bestScore: 0,
+            perfectScores: 0,
+            lastPlayedDate: null
+        };
+
+        var selectedTopic = null;
+        var currentQuestions = [];
+        var currentQ = 0;
+        var score = 0;
+        var correct = 0;
+        var answered = 0;
+        var timeLeft = 30;
+        var timerInterval = null;
+        var timeoutCount = 0;
+
+        function init() {
+            var grid = document.getElementById('topicsGrid');
+            for (var topic in quizData) {
+                var card = document.createElement('div');
+                card.className = 'topic-card';
+                card.onclick = (function(t) {
+                    return function() { selectTopic(t); };
+                })(topic);
+                card.innerHTML = '<div class="topic-icon">' + quizData[topic].icon + '</div>' +
+                    '<div class="topic-name">' + topic + '</div>';
+                grid.appendChild(card);
+            }
+        }
+        
+        function shuffleArray(array) {
+            var newArray = array.slice();
+            for (var i = newArray.length - 1; i > 0; i--) {
+                var j = Math.floor(Math.random() * (i + 1));
+                var temp = newArray[i];
+                newArray[i] = newArray[j];
+                newArray[j] = temp;
+            }
+            return newArray;
+        }
+        
+        function shuffleOptions(question) {
+            var correctAnswer = question.opts[question.correct];
+            var shuffled = shuffleArray(question.opts);
+            var newCorrectIndex = shuffled.indexOf(correctAnswer);
+            return {
+                q: question.q,
+                opts: shuffled,
+                correct: newCorrectIndex
+            };
+        }
+
+        function loadUserData() {
+            var allUsers = JSON.parse(window.localStorage.getItem('quizMasterAllUsers') || '{}');
+            return allUsers;
+        }
+
+        function saveUserData() {
+            var allUsers = JSON.parse(window.localStorage.getItem('quizMasterAllUsers') || '{}');
+            allUsers[userData.name] = userData;
+            window.localStorage.setItem('quizMasterAllUsers', JSON.stringify(allUsers));
+        }
+
+        function login() {
+            var name = document.getElementById('userName').value.trim();
+            if (!name) {
+                alert('Please enter your name!');
+                return;
+            }
+            
+            var allUsers = loadUserData();
+            
+            if (allUsers[name]) {
+                userData = allUsers[name];
+            } else {
+                userData = {
+                    name: name,
+                    totalScore: 0,
+                    quizzesCompleted: 0,
+                    correctAnswers: 0,
+                    totalAnswers: 0,
+                    streakDays: 0,
+                    bestScore: 0,
+                    perfectScores: 0,
+                    lastPlayedDate: null
+                };
+            }
+            
+            updateStreak();
+            saveUserData();
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('homeScreen').classList.remove('hidden');
+            updateHomeScreen();
+        }
+
+        function logout() {
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+            document.getElementById('userName').value = '';
+        }
+
+        function updateHomeScreen() {
+            var name = userData.name;
+            document.getElementById('displayName').textContent = name;
+            document.getElementById('userAvatar').textContent = name.charAt(0).toUpperCase();
+            
+            var hour = new Date().getHours();
+            var greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+            document.getElementById('greetingText').textContent = greeting + ', ' + name + '! 👋';
+            
+            document.getElementById('totalScore').textContent = userData.totalScore;
+            var acc = userData.totalAnswers > 0 ? Math.round((userData.correctAnswers / userData.totalAnswers) * 100) : 0;
+            document.getElementById('accuracy').textContent = acc + '%';
+            
+            document.getElementById('streakDays').textContent = userData.streakDays;
+            document.getElementById('quizzesCompleted').textContent = userData.quizzesCompleted;
+            document.getElementById('bestScore').textContent = userData.bestScore;
+            document.getElementById('perfectScores').textContent = userData.perfectScores;
+        }
+
+        function updateStreak() {
+            var today = new Date().toDateString();
+            if (userData.lastPlayedDate !== today) {
+                var lastDate = userData.lastPlayedDate ? new Date(userData.lastPlayedDate) : null;
+                var todayDate = new Date(today);
+                
+                if (lastDate) {
+                    var diffTime = todayDate - new Date(lastDate);
+                    var diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+                    
+                    if (diffDays === 1) {
+                        userData.streakDays++;
+                    } else if (diffDays > 1) {
+                        userData.streakDays = 1;
+                    }
+                } else {
+                    userData.streakDays = 1;
+                }
+                userData.lastPlayedDate = today;
+            }
+        }
+
+        function goToTopics() {
+            document.getElementById('homeScreen').classList.add('hidden');
+            document.getElementById('topicScreen').classList.remove('hidden');
+        }
+
+        function backToHome() {
+            document.getElementById('topicScreen').classList.add('hidden');
+            document.getElementById('difficultyScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('homeScreen').classList.remove('hidden');
+            updateHomeScreen();
+        }
+
+        function selectTopic(topic) {
+            selectedTopic = topic;
+            document.getElementById('topicScreen').classList.add('hidden');
+            document.getElementById('difficultyScreen').classList.remove('hidden');
+        }
+
+        function backToTopics() {
+            document.getElementById('difficultyScreen').classList.add('hidden');
+            document.getElementById('topicScreen').classList.remove('hidden');
+        }
+
+        function startQuiz(difficulty) {
+            var originalQuestions = quizData[selectedTopic].questions[difficulty];
+            currentQuestions = [];
+            
+            for (var i = 0; i < originalQuestions.length; i++) {
+                currentQuestions.push(shuffleOptions(originalQuestions[i]));
+            }
+            
+            currentQ = 0;
+            score = 0;
+            correct = 0;
+            answered = 0;
+            timeoutCount = 0;
+            document.getElementById('difficultyScreen').classList.add('hidden');
+            document.getElementById('quizScreen').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function startTimer() {
+            timeLeft = 30;
+            updateTimerDisplay();
+            
+            if (timerInterval) clearInterval(timerInterval);
+            
+            timerInterval = setInterval(function() {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 10) {
+                    document.getElementById('timer').classList.add('warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer').textContent = '⏱️ ' + timeLeft + 's';
+        }
+
+        function handleTimeout() {
+            timeoutCount++;
+            var q = currentQuestions[currentQ];
+            var opts = document.querySelectorAll('.option');
+            
+            for (var i = 0; i < opts.length; i++) {
+                opts[i].classList.add('disabled');
+                if (i === q.correct) {
+                    opts[i].classList.add('correct');
+                }
+            }
+            
+            answered++;
+            userData.totalAnswers++;
+            var fb = document.getElementById('feedback');
+            fb.className = 'feedback timeout';
+            fb.textContent = '⏰ Time\'s up! The correct answer was: ' + q.opts[q.correct];
+            fb.classList.remove('hidden');
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('timer').classList.remove('warning');
+            updateStats();
+        }
+
+        function loadQuestion() {
+            var q = currentQuestions[currentQ];
+            document.getElementById('question').textContent = q.q;
+            document.getElementById('questionNumber').textContent = 'Question ' + (currentQ + 1) + ' of ' + currentQuestions.length;
+            
+            var opts = document.getElementById('options');
+            opts.innerHTML = '';
+            for (var i = 0; i < q.opts.length; i++) {
+                var opt = document.createElement('div');
+                opt.className = 'option';
+                opt.textContent = q.opts[i];
+                opt.onclick = (function(idx) {
+                    return function() { selectAnswer(idx); };
+                })(i);
+                opts.appendChild(opt);
+            }
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('timer').classList.remove('warning');
+            
+            startTimer();
+        }
+
+        function selectAnswer(idx) {
+            if (document.querySelectorAll('.option.disabled').length > 0) return;
+            
+            clearInterval(timerInterval);
+            
+            var q = currentQuestions[currentQ];
+            var opts = document.querySelectorAll('.option');
+            for (var i = 0; i < opts.length; i++) {
+                opts[i].classList.add('disabled');
+                if (i === q.correct) {
+                    opts[i].classList.add('correct');
+                }
+                if (i === idx && i !== q.correct) {
+                    opts[i].classList.add('incorrect');
+                }
+            }
+            answered++;
+            userData.totalAnswers++;
+            
+            var fb = document.getElementById('feedback');
+            if (idx === q.correct) {
+                correct++;
+                userData.correctAnswers++;
+                score += 10;
+                fb.className = 'feedback correct';
+                fb.textContent = '✅ Correct! (+10 points)';
+            } else {
+                fb.className = 'feedback incorrect';
+                fb.textContent = '❌ Incorrect! The correct answer is: ' + q.opts[q.correct];
+            }
+            fb.classList.remove('hidden');
+            document.getElementById('nextBtn').disabled = false;
+            document.getElementById('timer').classList.remove('warning');
+            updateStats();
+        }
+
+        function nextQuestion() {
+            currentQ++;
+            if (currentQ < currentQuestions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('totalScore').textContent = userData.totalScore + score;
+            var totalAcc = userData.totalAnswers > 0 ? Math.round((userData.correctAnswers / userData.totalAnswers) * 100) : 0;
+            document.getElementById('accuracy').textContent = totalAcc + '%';
+        }
+
+        function createConfetti() {
+            var colors = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#00f2fe', '#feca57', '#ff6b6b', '#48dbfb', '#ff9ff3', '#54a0ff'];
+            var confettiCount = 150;
+            var container = document.querySelector('.results-container');
+            
+            for (var i = 0; i < confettiCount; i++) {
+                (function(index) {
+                    setTimeout(function() {
+                        var confetti = document.createElement('div');
+                        confetti.className = 'confetti-piece';
+                        confetti.style.left = Math.random() * 100 + '%';
+                        confetti.style.top = '-20px';
+                        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        confetti.style.width = (Math.random() * 8 + 5) + 'px';
+                        confetti.style.height = (Math.random() * 12 + 8) + 'px';
+                        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                        
+                        var animDuration = (Math.random() * 3 + 2) + 's';
+                        var animDelay = (Math.random() * 0.5) + 's';
+                        var xMovement = (Math.random() * 200 - 100) + 'px';
+                        var rotation = (Math.random() * 720 - 360) + 'deg';
+                        
+                        confetti.style.animation = 'confetti-fall ' + animDuration + ' linear ' + animDelay + ' forwards';
+                        confetti.style.setProperty('--x-movement', xMovement);
+                        confetti.style.setProperty('--rotation', rotation);
+                        
+                        var fallKeyframes = '@keyframes confetti-fall-' + index + ' { ' +
+                            '0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; } ' +
+                            '100% { transform: translateY(100vh) translateX(' + xMovement + ') rotate(' + rotation + '); opacity: 0; } ' +
+                            '}';
+                        
+                        confetti.style.animation = 'confetti-fall-' + index + ' ' + animDuration + ' linear ' + animDelay + ' forwards';
+                        
+                        var styleSheet = document.createElement('style');
+                        styleSheet.textContent = fallKeyframes;
+                        document.head.appendChild(styleSheet);
+                        
+                        document.body.appendChild(confetti);
+                        
+                        setTimeout(function() {
+                            confetti.remove();
+                            styleSheet.remove();
+                        }, parseFloat(animDuration) * 1000 + parseFloat(animDelay) * 1000 + 100);
+                    }, index * 10);
+                })(i);
+            }
+        }
+        
+        function createSparkles() {
+            var container = document.querySelector('.welcome-logo-container');
+            if (!container) return;
+            
+            setInterval(function() {
+                var sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                var rect = container.getBoundingClientRect();
+                sparkle.style.left = (rect.left + Math.random() * rect.width) + 'px';
+                sparkle.style.top = (rect.top + Math.random() * rect.height) + 'px';
+                document.body.appendChild(sparkle);
+                
+                setTimeout(function() {
+                    sparkle.remove();
+                }, 1500);
+            }, 300);
+        }
+        
+        var sparkleInterval;
+        
+        function startWelcomeEffects() {
+            sparkleInterval = setInterval(function() {
+                if (document.getElementById('welcomeScreen').classList.contains('hidden')) {
+                    clearInterval(sparkleInterval);
+                    return;
+                }
+                var container = document.querySelector('.welcome-logo-container');
+                if (!container) return;
+                
+                var sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                var rect = container.getBoundingClientRect();
+                sparkle.style.left = (rect.left + Math.random() * rect.width) + 'px';
+                sparkle.style.top = (rect.top + Math.random() * rect.height) + 'px';
+                document.body.appendChild(sparkle);
+                
+                setTimeout(function() {
+                    sparkle.remove();
+                }, 1500);
+            }, 300);
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            
+            userData.totalScore += score;
+            userData.quizzesCompleted++;
+            
+            if (score > userData.bestScore) {
+                userData.bestScore = score;
+            }
+            
+            if (correct === currentQuestions.length) {
+                userData.perfectScores++;
+            }
+            
+            saveUserData();
+            
+            document.getElementById('quizScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+            
+            var trophy = '🏆';
+            var percentage = (correct / currentQuestions.length) * 100;
+            if (percentage === 100) trophy = '🏆';
+            else if (percentage >= 80) trophy = '🥇';
+            else if (percentage >= 60) trophy = '🥈';
+            else if (percentage >= 40) trophy = '🥉';
+            else trophy = '📚';
+            
+            document.getElementById('resultsTrophy').textContent = trophy;
+            document.getElementById('finalScore').textContent = score + ' Points';
+            document.getElementById('correctCount').textContent = correct;
+            document.getElementById('incorrectCount').textContent = (currentQuestions.length - correct - timeoutCount);
+            document.getElementById('timeoutCountDisplay').textContent = timeoutCount;
+            document.getElementById('accuracyPercent').textContent = Math.round(percentage) + '%';
+            
+            var messages = {
+                100: "🎉 PERFECT SCORE! You're a true master!",
+                80: "🌟 Excellent performance! You're almost there!",
+                60: "👏 Great job! Keep up the good work!",
+                40: "💪 Good effort! Practice makes perfect!",
+                0: "📖 Keep learning! Every expert was once a beginner!"
+            };
+            
+            var message = messages[0];
+            for (var threshold in messages) {
+                if (percentage >= threshold) {
+                    message = messages[threshold];
+                    break;
+                }
+            }
+            
+            document.getElementById('resultMessage').textContent = message;
+            
+            if (percentage >= 80) {
+                createConfetti();
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
